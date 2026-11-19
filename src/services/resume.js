@@ -1,4 +1,5 @@
 import { resumeRepository } from "../repositories/resumes.js";
+import { d1ResumeRepository } from "../repositories/d1/resumes.js";
 import { importPayload } from "./import.js";
 import { mergeCanonical } from "../domain/patch.js";
 import { emptyCanonical } from "../schema/resume.js";
@@ -11,8 +12,8 @@ function presentationFrom(body, fallback) {
   return normalizePresentation({ ...emptyPresentation(), ...fallback, ...raw });
 }
 
-export function resumeService(kv) {
-  const repo = resumeRepository(kv);
+export function resumeService(kv, opts) {
+  const repo = opts?.repo || (opts?.db ? d1ResumeRepository(opts.db) : resumeRepository(kv));
   return {
     list: () => repo.list(),
     get: (id) => repo.get(id),

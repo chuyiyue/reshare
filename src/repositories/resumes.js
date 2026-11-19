@@ -1,35 +1,8 @@
-import { ingest } from "../adapters/index.js";
 import { emptyCanonical, sanitizeCanonical } from "../schema/resume.js";
 import { normalizePresentation } from "../schema/presentation.js";
+import { asDoc, resumeSummary } from "./resume-doc.js";
 
-function asDoc(id, parsed) {
-  if (parsed && parsed.resume && parsed.resume.basics) {
-    return {
-      id,
-      schemaVersion: parsed.schemaVersion || 1,
-      createdAt: parsed.createdAt,
-      updatedAt: parsed.updatedAt,
-      resume: sanitizeCanonical(parsed.resume),
-      presentation: normalizePresentation(parsed.presentation || parsed),
-    };
-  }
-  const got = ingest(parsed);
-  const presentation = normalizePresentation({
-    theme: parsed?.theme,
-    layout: parsed?.layout,
-    layoutVariant: parsed?.layoutVariant,
-    themeOverrides: parsed?.themeOverrides,
-    ...(parsed?.presentation || {}),
-  });
-  return {
-    id,
-    schemaVersion: 1,
-    createdAt: parsed?.createdAt,
-    updatedAt: parsed?.updatedAt,
-    resume: got.ok ? got.resume : emptyCanonical(),
-    presentation,
-  };
-}
+export { asDoc, resumeSummary };
 
 export function resumeRepository(kv) {
   async function listIds() {
@@ -75,13 +48,7 @@ export function resumeRepository(kv) {
     async list() {
       const ids = await listIds();
       const docs = await Promise.all(ids.map((id) => this.get(id)));
-      return docs.filter(Boolean).map((d) => ({
-        id: d.id,
-        name: d.resume.basics.name,
-        variant: d.resume.basics.headline,
-        theme: d.presentation.theme,
-        layout: d.presentation.layout,
-      }));
+      return docs.filter(Boolean).map(resumeSummary);
     },
   };
 }
