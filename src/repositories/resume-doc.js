@@ -41,3 +41,15 @@ export function resumeSummary(doc) {
     layout: doc.presentation.layout,
   };
 }
+
+/** Admin list fields. `list()` stays on resumeSummary so older callers keep their shape. */
+export function adminSummary(doc) {
+  const out = {
+    ...resumeSummary(doc),
+    status: doc.status === "archived" ? "archived" : "active",
+    updatedAt: doc.updatedAt ?? null,
+    createdAt: doc.createdAt ?? null,
+  };
+  if (doc.revision != null) out.revision = doc.revision;
+  return out;
+}
