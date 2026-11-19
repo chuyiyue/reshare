@@ -294,7 +294,7 @@ test("worker keeps the KV binding and chooses D1 without importing repositories"
   assert.match(wrangler, /binding = "RESUME_KV"/);
   assert.match(wrangler, /binding = "DB"/);
   assert.match(wrangler, /database_name = "reshare"/);
-  assert.match(wrangler, /database_id = "REPLACE_AFTER_D1_CREATE"/);
+  assert.match(wrangler, /database_id = "f1cd77ac-690a-40fd-b047-ebf39274ff6f"/);
   assert.match(readme, /docs\/kv-to-d1-migration-plan\.md/);
 });
 
