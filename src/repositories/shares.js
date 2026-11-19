@@ -1,7 +1,7 @@
-import { emptyPresentation } from "../schema/presentation.js";
 import { sharePath, shareHref } from "../share/urls.js";
+import { ensureSharePresentation } from "./share-record.js";
 
-function publicShare(s, origin) {
+export function publicShare(s, origin) {
   const p = s.presentation || {};
   const url = sharePath(s.token);
   const out = {
@@ -43,9 +43,7 @@ export function shareRepository(kv) {
     async get(token) {
       const raw = await kv.get("share:" + token);
       if (!raw) return null;
-      const s = JSON.parse(raw);
-      if (!s.presentation) s.presentation = { layout: "inherit", theme: s.theme || "inherit", orientation: "inherit", layoutVariant: "inherit" };
-      return s;
+      return ensureSharePresentation(JSON.parse(raw));
     },
     async save(token, share) {
       await kv.put("share:" + token, JSON.stringify(share));

@@ -95,6 +95,8 @@ KV 一份一 key：
 
 列表用 prefix scan。删简历不级联删分享（分享会变成指向缺失）。撤销优先于过期。过期只信 Worker `Date.now()`。
 
+D1 迁移进行中：核心简历与分享将改以 D1 为权威存储，KV 在切换前仍是现行数据源。方案见 [docs/kv-to-d1-migration-plan.md](docs/kv-to-d1-migration-plan.md)。
+
 ## 配置
 
 | 项 | 位置 | 说明 |

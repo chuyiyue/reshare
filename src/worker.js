@@ -91,8 +91,10 @@ export default {
     const origin = requestOrigin(req);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const method = req.method.toUpperCase();
-    const resumes = resumeService(env.RESUME_KV);
-    const shares = shareService(env.RESUME_KV);
+    // One repository per service: D1 when env.DB is bound, otherwise KV. Never both.
+    const store = env.DB ? { db: env.DB } : undefined;
+    const resumes = resumeService(env.RESUME_KV, store);
+    const shares = shareService(env.RESUME_KV, store);
 
     if (path === "/login") {
       if (method === "GET") {
