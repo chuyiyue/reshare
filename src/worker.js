@@ -8,6 +8,7 @@ import { THEMES, LAYOUTS, ORIENTATIONS } from "./schema/presentation.js";
 import { importPayload } from "./services/import.js";
 import { resumeService } from "./services/resume.js";
 import { shareService } from "./services/share.js";
+import { profileService } from "./services/profile.js";
 import { layoutMetadata } from "./renderer/registry/layouts.js";
 import { themeMetadata } from "./renderer/registry/themes.js";
 import { PAGE_SIZES } from "./config/pageSizes.js";
@@ -91,12 +92,15 @@ export default {
     const origin = requestOrigin(req);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const method = req.method.toUpperCase();
-    const resumes = resumeService(env.RESUME_KV);
-    const shares = shareService(env.RESUME_KV);
+    // One repository per service: D1 when env.DB is bound, otherwise KV. Never both.
+    const store = env.DB ? { db: env.DB } : undefined;
+    const resumes = resumeService(env.RESUME_KV, store);
+    const shares = shareService(env.RESUME_KV, store);
+    const profiles = profileService(env.DB);
 
     if (path === "/login") {
       if (method === "GET") {
-        if (await readAdmin(req, env)) return Response.redirect(new URL("/admin", url).toString(), 302);
+        if (await readAdmin(req, env)) return Response.redirect(new URL("/admin/resumes", url).toString(), 302);
         return asset(env, req, "/login.html");
       }
       if (method === "POST") {
@@ -115,7 +119,7 @@ export default {
         noteLoginSuccess(ip);
         const exp = Date.now() + ttlSec(env) * 1000;
         const tok = await adminToken(env, exp);
-        return new Response(null, { status: 303, headers: { Location: "/admin", "Set-Cookie": cookieSet(ADMIN_COOKIE, tok, ttlSec(env)) } });
+        return new Response(null, { status: 303, headers: { Location: "/admin/resumes", "Set-Cookie": cookieSet(ADMIN_COOKIE, tok, ttlSec(env)) } });
       }
     }
 
@@ -150,6 +154,11 @@ export default {
 
     if (path === "/admin") {
       if (!(await readAdmin(req, env))) return Response.redirect(new URL("/login", url).toString(), 302);
+      return Response.redirect(new URL("/admin/resumes", url).toString(), 302);
+    }
+    const adminSection = path.match(/^\/admin\/(resumes|profile|shares|integrations|settings)(?:\/[^/]+)?$/);
+    if (adminSection) {
+      if (!(await readAdmin(req, env))) return Response.redirect(new URL("/login", url).toString(), 302);
       return asset(env, req, "/admin.html");
     }
     if (path.startsWith("/admin/e/")) {
@@ -181,7 +190,53 @@ export default {
           adapters: listAdapters(),
           canvas: PAGE_SIZES,
           flags: FEATURE_FLAGS,
+          storage: { db: !!env.DB, kv: !!env.RESUME_KV },
         });
+      }
+
+      if (path === "/api/system/status" && method === "GET") {
+        return json({
+          db: !!env.DB,
+          kv: !!env.RESUME_KV,
+          product: PRODUCT,
+        });
+      }
+
+      if (path === "/api/profile" && method === "GET") {
+        try { return json(await profiles.get()); } catch (e) { return serviceErr(e); }
+      }
+      if (path === "/api/profile" && method === "PUT") {
+        try { return json(await profiles.put(await req.json())); } catch (e) { return serviceErr(e); }
+      }
+      if (path === "/api/profile/entries" && method === "GET") {
+        try { return json({ entries: await profiles.listEntries({ type: url.searchParams.get("type") || "" }) }); }
+        catch (e) { return serviceErr(e); }
+      }
+      if (path === "/api/profile/entries" && method === "POST") {
+        try { return json(await profiles.createEntry(await req.json()), 201); }
+        catch (e) { return serviceErr(e); }
+      }
+      const entry = path.match(/^\/api\/profile\/entries\/([^/]+)$/);
+      if (entry && method === "GET") {
+        try {
+          const row = await profiles.getEntry(entry[1]);
+          if (!row) return jsonErr("ENTRY_NOT_FOUND", "资料条目不存在", 404);
+          return json(row);
+        } catch (e) { return serviceErr(e); }
+      }
+      if (entry && method === "PUT") {
+        try {
+          const row = await profiles.updateEntry(entry[1], await req.json());
+          if (!row) return jsonErr("ENTRY_NOT_FOUND", "资料条目不存在", 404);
+          return json(row);
+        } catch (e) { return serviceErr(e); }
+      }
+      if (entry && method === "DELETE") {
+        try {
+          const ok = await profiles.deleteEntry(entry[1]);
+          if (!ok) return jsonErr("ENTRY_NOT_FOUND", "资料条目不存在", 404);
+          return json({ ok: true });
+        } catch (e) { return serviceErr(e); }
       }
 
       if (path === "/api/import" && method === "POST") {
@@ -209,7 +264,16 @@ export default {
         }
       }
 
-      if (path === "/api/resumes" && method === "GET") return json({ resumes: await resumes.list() });
+      if (path === "/api/resumes" && method === "GET") {
+        const status = url.searchParams.get("status") || "active";
+        if (!["active", "archived", "all"].includes(status)) return jsonErr("VALIDATION_FAILED", "status 无效");
+        try { return json({ resumes: await resumes.adminList({ status }) }); }
+        catch (e) { return serviceErr(e); }
+      }
+      if (path === "/api/resumes/from-profile" && method === "POST") {
+        try { return json(await resumes.createFromProfile(await req.json(), profiles), 201); }
+        catch (e) { return serviceErr(e); }
+      }
 
       if (path === "/api/resumes" && method === "POST") {
         try {
@@ -219,7 +283,26 @@ export default {
         } catch (e) { return serviceErr(e); }
       }
 
+      const dup = path.match(/^\/api\/resumes\/([^/]+)\/duplicate$/);
+      if (dup && method === "POST") {
+        try { return json(await resumes.duplicate(dup[1]), 201); }
+        catch (e) { return serviceErr(e); }
+      }
+      const applyEntries = path.match(/^\/api\/resumes\/([^/]+)\/apply-entries$/);
+      if (applyEntries && method === "POST") {
+        try { return json(await resumes.applyEntries(applyEntries[1], await req.json(), profiles)); }
+        catch (e) { return serviceErr(e); }
+      }
+
       const one = path.match(/^\/api\/resumes\/([^/]+)$/);
+      if (one && method === "PATCH") {
+        try {
+          const body = await req.json();
+          if (body.status != null) return json(await resumes.setStatus(one[1], body.status));
+          if (body.name != null || body.headline != null || body.variant != null) return json(await resumes.rename(one[1], body));
+          return jsonErr("VALIDATION_FAILED", "没有可更新的字段");
+        } catch (e) { return serviceErr(e); }
+      }
       if (one && method === "GET") {
         const doc = await resumes.get(one[1]);
         if (!doc) return jsonErr("RESUME_NOT_FOUND", "不存在", 404);

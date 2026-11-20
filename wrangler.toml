@@ -14,3 +14,9 @@ not_found_handling = "none"
 [[kv_namespaces]]
 binding = "RESUME_KV"
 id = "904d3d264aa948f4ab88d61c60905e60"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "reshare"
+database_id = "f1cd77ac-690a-40fd-b047-ebf39274ff6f"
+migrations_dir = "migrations"

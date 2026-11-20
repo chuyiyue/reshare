@@ -30,7 +30,7 @@ async function api(path, opts = {}) {
 }
 
 const id = decodeURIComponent(location.pathname.replace(/^\/admin\/e\//, "").replace(/\/$/, ""));
-if (!id) location.href = "/admin";
+if (!id) location.href = "/admin/resumes";
 
 let data = { resume: null, presentation: { layout: "classic", theme: "paper" } };
 let pendingImport = null;
@@ -459,7 +459,7 @@ async function boot() {
       }
     };
   }
-  $("backBtn").onclick = () => { location.href = "/admin"; };
+  $("backBtn").onclick = () => { location.href = "/admin/resumes"; };
   $("saveBtn").onclick = async () => {
     $("formErr").textContent = "";
     try {
@@ -505,7 +505,7 @@ async function boot() {
     try {
       await api("/api/resumes/" + encodeURIComponent(id), { method: "DELETE" });
       toast("已删除");
-      location.href = "/admin";
+      location.href = "/admin/resumes";
     } catch (e) {
       $("formErr").textContent = e.message;
     }

@@ -1,4 +1,5 @@
 import { shareRepository } from "../repositories/shares.js";
+import { d1ShareRepository } from "../repositories/d1/shares.js";
 import { resolvePresentation } from "../schema/presentation.js";
 import { hashPassword, verifyPassword } from "../share/security.js";
 import { ShareError } from "../domain/errors.js";
@@ -33,8 +34,8 @@ export function parseExpiry(body, now = Date.now()) {
   return undefined;
 }
 
-export function shareService(kv) {
-  const repo = shareRepository(kv);
+export function shareService(kv, opts) {
+  const repo = opts?.repo || (opts?.db ? d1ShareRepository(opts.db) : shareRepository(kv));
   return {
     get: (token) => repo.get(token),
     list: (ids, origin) => repo.list(ids, origin),
