@@ -11,7 +11,12 @@ export default defineConfig({
     exclude: ["pdfjs-dist"]
   },
   ssr: {
-    noExternal: ["pdfjs-dist"]
+    noExternal: ["pdfjs-dist"],
+    // Reshare layer reads D1/secrets from the Workers env at runtime.
+    external: ["cloudflare:workers"]
+  },
+  build: {
+    rollupOptions: { external: ["cloudflare:workers"] },
   },
   plugins: [
     {

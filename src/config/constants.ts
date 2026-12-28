@@ -20,7 +20,10 @@ export const DEFAULT_FIELD_ORDER: BasicFieldType[] = [
 export const GITHUB_REPO_URL = "https://github.com/JOYCEQL/magic-resume";
 
 export const PDF_EXPORT_CONFIG = {
-  SERVER_URL: "https://api.magicv.art/generate-pdf",
+  // Reshare: never send resume HTML to the upstream official service.
+  // Point VITE_PDF_EXPORT_URL at an own rendering service when available;
+  // default is this app's own endpoint, which falls back to browser print.
+  SERVER_URL: import.meta.env.VITE_PDF_EXPORT_URL || "/api/reshare/generate-pdf",
   TIMEOUT: 45000,
   MAX_RETRY: 2,
   MAX_CONTENT_SIZE: 5 * 1024 * 1024

@@ -22,3 +22,17 @@ restriction (see LICENSE). Personal non-commercial use only; commercial
 use, paid/profit-generating services (SaaS/PaaS), enterprise commercial
 operations, resale and secondary commercial development are prohibited
 without authorization from the upstream author.
+
+## Phase 1 status (2026-12-28)
+
+Re-added on the Magic base, reusing legacy logic and schema:
+single-admin login (yr_admin cookie, login throttle), D1 resumes/shares
+(legacy migrations, placeholder database_id until cutover), share
+token/password/expiry/revoke, public `/s/:token` rendering with the 9
+Magic templates, admin page at `/reshare` (save editor resume to D1,
+manage shares). PDF export no longer calls api.magicv.art: it posts to
+own `/api/reshare/generate-pdf` (501 until an own rendering service is
+configured) and falls back to local browser print (text PDF).
+Production still runs legacy; cutover (rename worker to reshare, bind
+production D1 + secrets, migrate existing resume_json rows to Magic
+ResumeData) waits for explicit approval.

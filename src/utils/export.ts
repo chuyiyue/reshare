@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { exportResumeToBrowserPrint } from "@/utils/print";
 import type { jsPDF as JsPDF } from "jspdf";
 import { PDF_EXPORT_CONFIG } from "@/config";
 import { getFontFaceCss, normalizeFontFamily } from "@/utils/fonts";
@@ -745,8 +746,14 @@ export const exportToPdf = async ({
     if (successMessage) toast.success(successMessage);
     console.log(`Total export took ${performance.now() - exportStartTime}ms`);
   } catch (error) {
-    console.error("Export error:", error);
-    if (errorMessage) toast.error(errorMessage);
+    // Reshare: own PDF service may be unconfigured; fall back to local
+    // browser print (text PDF) instead of failing or calling upstream.
+    console.warn("Server PDF export unavailable, falling back to browser print:", error);
+    const el = document.querySelector<HTMLElement>(`#${elementId}`);
+    if (el) {
+      await exportResumeToBrowserPrint(el, pagePadding, fontFamily);
+      if (successMessage) toast.success(successMessage);
+    } else if (errorMessage) toast.error(errorMessage);
   } finally {
     onEnd?.();
   }

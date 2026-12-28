@@ -9,3 +9,12 @@ keep_names = false
 [assets]
 directory = "dist/client"
 html_handling = "none"
+
+# Reshare layer: D1 is the authoritative resume/share store (legacy schema
+# in migrations/). database_id is a placeholder until production cutover;
+# do not point a staging deploy at the production database.
+[[d1_databases]]
+binding = "DB"
+database_name = "reshare"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
