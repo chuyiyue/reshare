@@ -1,4 +1,4 @@
-name = "magic-resume"
+name = "reshare"
 main = "dist/server/server.js"
 compatibility_date = "2025-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -11,10 +11,10 @@ directory = "dist/client"
 html_handling = "none"
 
 # Reshare layer: D1 is the authoritative resume/share store (legacy schema
-# in migrations/). database_id is a placeholder until production cutover;
-# do not point a staging deploy at the production database.
+# in migrations/). Production worker reshare on OnSaas, cut over 2026-12-28.
+# For staging, override name/database_id; never point staging at this DB.
 [[d1_databases]]
 binding = "DB"
 database_name = "reshare"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f1cd77ac-690a-40fd-b047-ebf39274ff6f"
 migrations_dir = "migrations"
