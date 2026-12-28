@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useResumeStore } from "@/store/useResumeStore";
 
@@ -15,6 +15,8 @@ function ReshareAdmin() {
   const [resumes, setResumes] = useState<ResumeItem[]>([]);
   const [shares, setShares] = useState<ShareItem[]>([]);
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
+  const addResume = useResumeStore((s) => s.addResume);
   const activeResume = useResumeStore((s) => s.activeResume);
   const allResumes = useResumeStore((s) => s.resumes);
 
@@ -59,6 +61,13 @@ function ReshareAdmin() {
     setMessage(res.ok ? "已保存到 D1" : "保存失败");
     void refresh();
   };
+  const loadIntoEditor = async (resumeId: string) => {
+    const res = await fetch(`/api/reshare/resumes/${encodeURIComponent(resumeId)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.resume) { setMessage("载入失败"); return; }
+    addResume(data.resume);
+    void navigate({ to: "/app/workbench/$id", params: { id: data.resume.id } });
+  };
   const createShare = async (resumeId: string) => {
     const pw = window.prompt("分享密码（留空为无密码）") || undefined;
     const days = window.prompt("有效天数（留空为不过期）");
@@ -93,6 +102,7 @@ function ReshareAdmin() {
         {resumes.map((r) => (
           <div key={r.id} style={{ display: "flex", gap: 12, padding: "6px 0" }}>
             <span style={{ flex: 1 }}>{r.title}</span>
+            <button onClick={() => void loadIntoEditor(r.id)}>载入编辑器</button>
             <button onClick={() => void createShare(r.id)}>新建分享</button>
             <button onClick={async () => {
               await fetch(`/api/reshare/resumes/${encodeURIComponent(r.id)}`, { method: "DELETE" });
