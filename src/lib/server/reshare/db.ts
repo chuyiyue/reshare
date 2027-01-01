@@ -25,6 +25,9 @@ export async function getEnv(): Promise<ReshareEnv & { DB?: D1Like }> {
     ADMIN_PASSWORD: (cfEnv.ADMIN_PASSWORD as string) || process.env.ADMIN_PASSWORD,
     SESSION_SECRET: (cfEnv.SESSION_SECRET as string) || process.env.SESSION_SECRET,
     SESSION_TTL_SEC: (cfEnv.SESSION_TTL_SEC as string) || process.env.SESSION_TTL_SEC,
+    APP_VERSION: (cfEnv.APP_VERSION as string) || process.env.APP_VERSION,
+    APP_COMMIT: (cfEnv.APP_COMMIT as string) || process.env.APP_COMMIT,
+    APP_DEPLOYED_AT: (cfEnv.APP_DEPLOYED_AT as string) || process.env.APP_DEPLOYED_AT,
     DB: cfEnv.DB as D1Like | undefined,
   };
 }

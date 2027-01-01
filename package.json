@@ -22,6 +22,8 @@
     "start": "node server.mjs",
     "preview": "vite preview",
     "release": "bumpp",
+    "release:version": "node scripts/release-version.mjs --json",
+    "deploy:release": "node scripts/deploy-release.mjs",
     "generate:template-snapshots": "tsx scripts/generate-template-snapshots.ts",
     "optimize:preview-images": "node scripts/optimize-preview-images.mjs",
     "generate:landing-images": "node scripts/generate-landing-images.mjs",

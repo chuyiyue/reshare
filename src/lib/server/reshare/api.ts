@@ -48,6 +48,15 @@ export async function handleReshareApi(request: Request, path: string): Promise<
   const origin = new URL(request.url).origin;
   const method = request.method;
 
+  if (path === "health" && method === "GET") {
+    return json({
+      status: "ok",
+      version: env.APP_VERSION || "dev",
+      commit: env.APP_COMMIT || "dev",
+      deployedAt: env.APP_DEPLOYED_AT || "dev",
+      upstreamVersion: "2.0.15",
+    });
+  }
   if (path === "login" && method === "POST") {
     const ip = clientIp(request);
     if (loginBlocked(ip)) return json({ error: "尝试过多，请稍后再试" }, 429);
