@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useResumeStore } from "@/store/useResumeStore";
+import { APP_VERSION, UPSTREAM_VERSION } from "@/lib/app-version";
+
+const versionLine = `版本 ${APP_VERSION} · 基于上游 Magic Resume v${UPSTREAM_VERSION}`;
 
 // Reshare admin: single-admin login, save editor resumes to D1, manage shares.
 export const Route = createFileRoute("/reshare")({ component: ReshareAdmin });
@@ -48,6 +51,7 @@ function ReshareAdmin() {
             placeholder="管理员密码" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 8 }} />
           {message && <div style={{ color: "#c00" }}>{message}</div>}
           <button type="submit" style={{ padding: 10, borderRadius: 8 }}>登录</button>
+          <div style={{ fontSize: 12, opacity: 0.6, textAlign: "center" }}>{versionLine}</div>
         </form>
       </div>
     );
@@ -126,6 +130,7 @@ function ReshareAdmin() {
         ))}
         {shares.length === 0 && <div>暂无分享</div>}
       </section>
+      <div style={{ fontSize: 12, opacity: 0.6 }}>{versionLine}</div>
     </div>
   );
 }

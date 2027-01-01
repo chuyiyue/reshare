@@ -39,3 +39,19 @@ secrets; existing resume_json rows were converted to Magic ResumeData
 with scripts/convert-legacy-resumes.py (idempotent, original canonical
 kept under _legacyCanonical; pre-cutover D1 backup on hwsg). Rollback:
 legacy/reshare-v1 branch and the previous production deployment.
+
+## Release version (date-based)
+
+Reshare's own release version is date-based: `YY.MM.DD.x` in
+Asia/Singapore time, where x is the nth successful production deploy that
+day (from 1, no zero padding), derived from git tags `vYY.MM.DD.*`.
+`scripts/deploy-release.mjs` injects it as the single source of truth
+into the Vite build (`VITE_APP_VERSION`, shown on `/reshare` without the
+v prefix) and the Worker vars `APP_VERSION` / `APP_COMMIT` /
+`APP_DEPLOYED_AT` (reported by `GET /api/reshare/health` together with
+`upstreamVersion`), deploys with the Cloudflare Worker `--tag
+vYY.MM.DD.x`, and pushes the git tag only after a successful deploy, so
+dev/preview builds (which show `dev`) never claim a number.
+`package.json` "version" stays at the upstream Magic Resume baseline
+2.0.15 and is never rewritten to a date string; the non-commercial
+restriction above is unchanged.

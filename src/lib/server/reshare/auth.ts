@@ -7,6 +7,9 @@ export interface ReshareEnv {
   ADMIN_PASSWORD?: string;
   SESSION_SECRET?: string;
   SESSION_TTL_SEC?: string;
+  APP_VERSION?: string;
+  APP_COMMIT?: string;
+  APP_DEPLOYED_AT?: string;
   DB?: unknown;
 }
 export function cookieSet(name: string, value: string, maxAge: number): string {
