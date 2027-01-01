@@ -3,8 +3,7 @@
 This repository's `main` is based on a fork of
 [JOYCEQL/magic-resume](https://github.com/JOYCEQL/magic-resume)
 (魔方简历), upstream commit eec8f9300aba8425fef94201b2838096438b9bcc
-(v2.0.15). A GitHub fork is kept at chuyiyue/magic-resume for upstream
-sync; in this repo the upstream is the `upstream` git remote.
+(v2.0.15). A GitHub fork is kept for upstream sync; in this repo the upstream is the `upstream` git remote.
 
 The previous Reshare implementation (single-admin resume management and
 secure sharing on Cloudflare Workers + D1) is preserved unchanged on
@@ -33,7 +32,7 @@ Magic templates, admin page at `/reshare` (save editor resume to D1,
 manage shares). PDF export no longer calls api.magicv.art: it posts to
 own `/api/reshare/generate-pdf` (501 until an own rendering service is
 configured) and falls back to local browser print (text PDF).
-Production cut over 2026-12-28 with Roye approval: worker reshare on
+Production cut over 2026-12-28 with maintainer approval: worker reshare on
 OnSaas binds production D1 and the existing ADMIN_PASSWORD/SESSION_SECRET
 secrets; existing resume_json rows were converted to Magic ResumeData
 with scripts/convert-legacy-resumes.py (idempotent, original canonical
